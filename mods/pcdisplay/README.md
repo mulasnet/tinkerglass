@@ -59,6 +59,21 @@ browser sends a captured frame only when the screen changed, at most at its refr
 60 Hz monitor gives 60 fps in the 100 fps mode. Logic and tests: [web/encoder.ts](web/encoder.ts),
 [test/encoder.test.ts](test/encoder.test.ts).
 
+## PC clients
+
+Every client speaks the bridge protocol below on the video interface and starts its own session
+bridge with a `Launch` on a control interface; none needs ADB, and none writes to the goggles.
+One streams at a time (the video interface has room for one program).
+
+| Client | Platform | Control interface | Encoders | Notes |
+|---|---|---|---|---|
+| PC Display panel of the web app | Chrome/Edge | control 0 | WebCodecs (browser's choice) | nothing to install |
+| [eyepiece-pc](https://github.com/tinkerglass-org/eyepiece-pc) | Linux, Windows, macOS | control 1 | NVENC, VAAPI, AMF, QSV, VideoToolbox, x264 (FFmpeg libraries) | panes, transparency, web UI |
+| [Shramko Goggles Link](https://github.com/AndriiShramko/shramko-goggles-link), tinkerglass mode | Windows (macOS, Linux from source) | control 1 | NVENC, AMF, QSV, x264 (ffmpeg), automatic tuning | ddagrab capture, opentrack, 360 player; `--tinkerglass` or automatic when the goggles are in the tinkerglass USB mode |
+
+Shramko Goggles Link's own Eyepiece path (ADB, a natartos receiver it installs itself) never runs on goggles
+in the tinkerglass USB mode: it stops before its first ADB or DUML step and streams to this mod instead.
+
 ## Transport
 
 - **USB bulk**: the video interface of the tinkerglass USB mode (`ff/54/03`, FunctionFS function
